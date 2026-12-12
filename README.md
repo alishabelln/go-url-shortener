@@ -38,6 +38,12 @@ go test . ./shortener/...
 
 # Store tests: need Redis running on localhost:6379
 go test ./store/...
+
+# Collision test: generates 1,000,000 short codes and checks none collide
+go test ./shortener -run TestShortLinkCollisions -v
+
+# Skip the slower collision test
+go test -short ./...
 ```
 
 ## Prerequisites
