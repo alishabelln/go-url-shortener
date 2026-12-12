@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Shortener</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>URL Shortener</h1>
+      <p class="subtitle">Paste a long link and get a short one you can share.</p>
+    </header>
+
+    <section class="card">
+      <form id="shorten-form" novalidate>
+        <label for="long-url">Long URL</label>
+        <div class="input-row">
+          <input id="long-url" name="long-url" type="url" inputmode="url" autocomplete="off"
+                 placeholder="https://example.com/a/very/long/path" required>
+          <button id="shorten-btn" type="submit">Shorten</button>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+
+      <div id="result" class="result" aria-live="polite" hidden>
+        <span class="result-label">Your short link</span>
+        <div class="result-row">
+          <a id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <button id="copy-btn" type="button" class="secondary">Copy</button>
+        </div>
+        <span id="result-original" class="original"></span>
+      </div>
+    </section>
+
+    <section class="card" id="history-section" hidden>
+      <div class="history-header">
+        <h2>Recent links</h2>
+        <button id="clear-history" type="button" class="link-btn">Clear</button>
+      </div>
+      <p class="hint">Stored only in this browser.</p>
+      <ul id="history"></ul>
+    </section>
+
+    <footer>
+      Short links expire after 6 hours.
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

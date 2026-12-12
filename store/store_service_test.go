@@ -24,7 +24,14 @@ func TestInsertionAndRetrieval(t *testing.T) {
 	SaveUrlMapping(shortURL, initialLink, userUUId)
 
 	// Retrieve initial URL
-	retrievedUrl := RetrieveInitialUrl(shortURL)
+	retrievedUrl, err := RetrieveInitialUrl(shortURL)
 
+	assert.NoError(t, err)
 	assert.Equal(t, initialLink, retrievedUrl)
+}
+
+func TestRetrieveMissingKey(t *testing.T) {
+	_, err := RetrieveInitialUrl("does-not-exist-key")
+
+	assert.ErrorIs(t, err, ErrNotFound)
 }

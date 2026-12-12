@@ -16,6 +16,29 @@ The service listens on port `9808` and uses Redis (default port `6379`) as the b
   - `HandleShortUrlRedirect` handles `GET /:shortUrl` and issues the redirect to the original URL.
 - [shortener/shorturl_generator.go](shortener/shorturl_generator.go) — generates a short token from the long URL + user ID.
 - [store/store_service.go](store/store_service.go) — initializes a Redis client and exposes `InitializeStore()`, `SaveUrlMapping()` and `RetrieveInitialUrl()`.
+- [web/](web/) — the browser frontend. [web/static/](web/static/) has `index.html`, `style.css`, `app.js` and `404.html`; [web/embed.go](web/embed.go) embeds them into the Go binary with `go:embed`.
+
+## Routes
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | Web frontend (HTML page) |
+| GET | `/static/*` | Frontend CSS/JS |
+| GET | `/api` | JSON welcome message |
+| POST | `/create-short-url` | Create a short link. Body: `{"long_url": "...", "user_id": "..."}`. `long_url` must be an `http://` or `https://` URL, otherwise `400` |
+| GET | `/:shortUrl` | Redirect (`302`) to the original URL, or a `404` page if the link does not exist or has expired |
+
+The frontend sends an anonymous random `user_id` that it generates once and keeps in the browser's localStorage.
+
+## Tests
+
+```bash
+# Route and validation tests: no Redis needed
+go test . ./shortener/...
+
+# Store tests: need Redis running on localhost:6379
+go test ./store/...
+```
 
 ## Prerequisites
 
@@ -57,7 +80,10 @@ go run main.go
 
 You should see the server start and the `Redis started successfully` message.
 
-4. Create a short URL (PowerShell-safe example):
+4. Open the web frontend at <http://localhost:9808/>. Paste a long URL, click **Shorten**, and copy the short link.
+   Your most recent links are listed below the form. They are stored only in your browser's localStorage.
+
+5. Or create a short URL from the command line (PowerShell-safe example):
 
 ```powershell
 # PowerShell (escape JSON) using curl.exe
@@ -69,7 +95,7 @@ Invoke-RestMethod -Uri "http://localhost:9808/create-short-url" -Method Post -Bo
 
 The API will return a JSON response containing the shortened URL, e.g. `http://localhost:9808/abcd1234`.
 
-5. Open the short URL in a browser or request via curl to get redirected:
+6. Open the short URL in a browser or request via curl to get redirected:
 
 ```bash
 curl -v http://localhost:9808/abcd1234

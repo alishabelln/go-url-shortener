@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -58,10 +59,17 @@ url, so what we need to do here is to retrieve the long url and
 think about redirect.
 */
 
-func RetrieveInitialUrl(shortUrl string) string {
+// ErrNotFound is returned when no long URL is stored for a short URL
+// (it never existed, or it expired after CacheDuration).
+var ErrNotFound = errors.New("short url not found")
+
+func RetrieveInitialUrl(shortUrl string) (string, error) {
 	result, err := storeService.redisClient.Get(shortUrl).Result()
-	if err != nil {
-		panic(fmt.Sprintf("Failed RetrieveInitialUrl url | Error: %v - shortUrl: %s\n", err, shortUrl))
+	if err == redis.Nil {
+		return "", ErrNotFound
 	}
-	return result
+	if err != nil {
+		return "", fmt.Errorf("failed RetrieveInitialUrl - shortUrl: %s: %w", shortUrl, err)
+	}
+	return result, nil
 }
