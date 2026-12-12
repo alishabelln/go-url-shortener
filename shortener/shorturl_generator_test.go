@@ -1,6 +1,7 @@
 package shortener
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -22,4 +23,43 @@ func TestShortLinkGenerator(t *testing.T) {
 	assert.Equal(t, shortLink_1, "jTa4L57P")
 	assert.Equal(t, shortLink_2, "d66yfx7N")
 	assert.Equal(t, shortLink_3, "dhZTayYQ")
+}
+
+// TestShortLinkCollisions generates short codes for 1,000,000 different URLs
+// and checks that no two URLs get the same code (a "collision").
+//
+// The generator is deterministic (same input -> same code), so this test
+// gives the same result on every run.
+//
+// Run only this test:  go test ./shortener -run TestShortLinkCollisions -v
+// Skip it (faster):    go test -short ./...
+func TestShortLinkCollisions(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping 1,000,000-link collision test in -short mode")
+	}
+
+	const numLinks = 1_000_000
+
+	// Maps each generated code to the URL that produced it.
+	seen := make(map[string]string, numLinks)
+	collisions := 0
+
+	for i := 0; i < numLinks; i++ {
+		url := fmt.Sprintf("https://example.com/page/%d", i)
+		code := GenerateShortLink(url, UserId)
+
+		if len(code) != 8 {
+			t.Fatalf("expected an 8-character code, got %q for %s", code, url)
+		}
+
+		if firstUrl, exists := seen[code]; exists {
+			collisions++
+			t.Errorf("collision: %s and %s both map to %q", firstUrl, url, code)
+			continue
+		}
+		seen[code] = url
+	}
+
+	t.Logf("generated %d links: %d distinct codes, %d collisions", numLinks, len(seen), collisions)
+	assert.Equal(t, 0, collisions)
 }
